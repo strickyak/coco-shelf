@@ -66,28 +66,27 @@ FUJINET_SPECTRANET_REPO:=$(REPO_PREFIX)FujiNetWIFI/spectranet$(REPO_SUFFIX)
 FUJINET_ATARI800_REPO:=$(REPO_PREFIX)atari800/atari800$(REPO_SUFFIX)
 
 # Configure the versions of the tarballs.
-COCO_LWTOOLS_VERSION:=lwtools-4.25
-COCO_CMOC_VERSION:=cmoc-0.1.99
+COCO_LWTOOLS_VERSION:=lwtools-4.26
+COCO_CMOC_VERSION:=cmoc-0.1.103
 COCO_GCCRETRO_VERSION:=gcc-4.6.4
-COCO_PICOSDK_VERSION:=pico-sdk-2.3.0
-COCO_PICOTOOL_VERSION:=picotool-2.3.0
+COCO_PICOSDK_VERSION:=pico-sdk-2.3.1
+COCO_PICOTOOL_VERSION:=picotool-2.3.1
 
 # Add the extensions found on the tarballs.
 COCO_LWTOOLS_TARBALL=$(COCO_LWTOOLS_VERSION).tar.gz
 COCO_CMOC_TARBALL=$(COCO_CMOC_VERSION).tar.gz
 COCO_GCCRETRO_TARBALL=$(COCO_GCCRETRO_VERSION).tar.bz2
-COCO_PICOSDK_TARBALL=$(COCO_PICOSDK_VERSION).tar.bz2
-COCO_PICOTOOL_TARBALL=$(COCO_PICOTOOL_VERSION).tar.bz2
+COCO_PICOSDK_TARBALL=$(COCO_PICOSDK_VERSION).tar.gz
+COCO_PICOTOOL_TARBALL=$(COCO_PICOTOOL_VERSION).tar.gz
 
 ##################################################################################
 
 # URLS for the tarballs.
-# FYI: https://github.com/raspberrypi/pico-sdk/archive/refs/tags/2.3.0.zip
 
-# Always use MIRROR for these:
-COCO_PICOSDK_URL:='$(PIZGA_MIRROR_URL)/$(COCO_PICOSDK_TARBALL)'
-COCO_PICOTOOL_URL:='$(PIZGA_MIRROR_URL)/$(COCO_PICOTOOL_TARBALL)'
-# ftp.gnu.org was way too slow.
+# Official GitHub release tarballs:
+COCO_PICOSDK_URL:='https://github.com/raspberrypi/pico-sdk/releases/download/$(patsubst pico-sdk-%,%,$(COCO_PICOSDK_VERSION))/$(COCO_PICOSDK_TARBALL)'
+COCO_PICOTOOL_URL:='https://github.com/raspberrypi/picotool/releases/download/$(patsubst picotool-%,%,$(COCO_PICOTOOL_VERSION))/$(COCO_PICOTOOL_TARBALL)'
+# Always use MIRROR for gccretro (ftp.gnu.org was way too slow):
 COCO_GCCRETRO_URL:='$(PIZGA_MIRROR_URL)/$(COCO_GCCRETRO_TARBALL)'
 
 ifdef MIRROR

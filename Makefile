@@ -91,11 +91,11 @@ gccretro.got: inputs/$(COCO_GCCRETRO_TARBALL) lwtools.done inputs/gcc-config-gue
 	date > $@
 
 pico-sdk.got: inputs/$(COCO_PICOSDK_TARBALL)
-	set -x; test -d pico-sdk || { tar -xjf inputs/$(COCO_PICOSDK_TARBALL) && mv -v $$(basename $(COCO_PICOSDK_TARBALL) .tar.bz2) pico-sdk ; }
+	set -x; test -d pico-sdk || { tar -xzf inputs/$(COCO_PICOSDK_TARBALL) && mv -v $(COCO_PICOSDK_VERSION) pico-sdk ; }
 	date > "$@"
 
 picotool.got: inputs/$(COCO_PICOTOOL_TARBALL)
-	set -x; test -d picotool || { tar -xjf inputs/$(COCO_PICOTOOL_TARBALL) && mv -v $$(basename $(COCO_PICOTOOL_TARBALL) .tar.bz2) picotool ; }
+	set -x; test -d picotool || { tar -xzf inputs/$(COCO_PICOTOOL_TARBALL) && mv -v $(COCO_PICOTOOL_VERSION) picotool ; }
 	date > "$@"
 
 ############################################################################
@@ -405,11 +405,11 @@ inputs/$(COCO_GCCRETRO_TARBALL):
 
 inputs/$(COCO_PICOSDK_TARBALL):
 	mkdir -p inputs
-	set -x; test -s $@ || curl $(COCO_PICOSDK_URL) > $@
+	set -x; test -s $@ || curl -L $(COCO_PICOSDK_URL) > $@
 	expr 33333 '<' $$( wc -c < $@ ) || ( mv $@ $@.BAD ; exit 13 )
 inputs/$(COCO_PICOTOOL_TARBALL):
 	mkdir -p inputs
-	set -x; test -s $@ || curl $(COCO_PICOTOOL_URL) > $@
+	set -x; test -s $@ || curl -L $(COCO_PICOTOOL_URL) > $@
 	expr 33333 '<' $$( wc -c < $@ ) || ( mv $@ $@.BAD ; exit 13 )
 
 inputs/eou-h6309.zip:
