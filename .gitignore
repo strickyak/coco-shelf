@@ -9,6 +9,9 @@ go.work
 .cache/
 bin/
 nitros9/
+nitros9-apps/
+nitros9-games/
+nitros9-languages/
 build-*/
 cmoc/
 frobio/
