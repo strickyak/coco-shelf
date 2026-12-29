@@ -183,12 +183,12 @@ nitros9-languages.done: $(N9GOT) toolshed.done lwtools.done
 
 # Build a nitros9 recipe out-of-tree in build-nitros9-<variant>/ so all .obj/.lib/.mods/.sys,
 # .map/.list, bootfile, kerneltrack, buildinfo, and .dsk outputs stay isolated per variant.
-# Usage: $(call BUILD_NITROS9_RECIPE,<build-dir>,<recipe-subpath>,<make-vars>)
+# Usage: $(call BUILD_NITROS9_RECIPE,<build-dir>,<recipe-subpath>,<make-vars>[,<extra-mak>])
 define BUILD_NITROS9_RECIPE
 	mkdir -p $(1)
 	ln -sf $(SHELF)/nitros9/recipes/$(2)/defsfile $(1)/defsfile
 	test ! -f $(SHELF)/nitros9/recipes/$(2)/recipe.mak || ln -sf $(SHELF)/nitros9/recipes/$(2)/recipe.mak $(1)/recipe.mak
-	printf '%s\n' $(foreach v,$(3),'$(v)') 'include $(SHELF)/nitros9/recipes/$(2)/makefile' > $(1)/Makefile
+	printf '%s\n' $(foreach v,$(3),'$(v)') 'include $(SHELF)/nitros9/recipes/$(2)/makefile' $(if $(4),'include $(SHELF)/$(4)') > $(1)/Makefile
 	NITROS9DIR=$(SHELF)/nitros9 GIT_DIR=$(SHELF)/nitros9/.git \
 	  make -C $(1) -I $(SHELF)/nitros9/recipes/$(2)
 endef
@@ -197,12 +197,12 @@ build-nitros9-L1.coco2.6809.t80.done: $(N9PREREQS)
 	$(call BUILD_NITROS9_RECIPE,build-nitros9-L1.coco2.6809.t80,coco/floppy,TRACKS=80)
 	date > $@
 
-build-nitros9-L2.coco3.6809.t80.done: $(N9PREREQS)
-	$(call BUILD_NITROS9_RECIPE,build-nitros9-L2.coco3.6809.t80,coco3/floppy,CPU=6809 TRACKS=80)
+build-nitros9-L2.coco3.6809.t80.done: $(N9PREREQS) patches/nitros9-coco3-extra.mak
+	$(call BUILD_NITROS9_RECIPE,build-nitros9-L2.coco3.6809.t80,coco3/floppy,CPU=6809 TRACKS=80,patches/nitros9-coco3-extra.mak)
 	date > $@
 
-build-nitros9-L2.coco3.6309.t80.done: $(N9PREREQS)
-	$(call BUILD_NITROS9_RECIPE,build-nitros9-L2.coco3.6309.t80,coco3/floppy,CPU=6309 TRACKS=80)
+build-nitros9-L2.coco3.6309.t80.done: $(N9PREREQS) patches/nitros9-coco3-extra.mak
+	$(call BUILD_NITROS9_RECIPE,build-nitros9-L2.coco3.6309.t80,coco3/floppy,CPU=6309 TRACKS=80,patches/nitros9-coco3-extra.mak)
 	date > $@
 
 lwtools.done: lwtools.got
