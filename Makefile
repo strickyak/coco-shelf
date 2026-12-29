@@ -9,9 +9,10 @@
 include conf.mk
 
 # Keeping go.work up-to-date really makes golang happy.
+# Deduplicate by module path so vendored copies (e.g. websocket-main) don't collide.
 CREATE_GO_WORK = set -x; \
     rm -f go.work && \
-    go work init $$( find ./[a-z]*[a-z0-9]/ -name go.mod | grep -v /go/ | grep -v /pkg/ | sed 's;/go.mod;;') && \
+    go work init $$( find ./[a-z]*[a-z0-9]/ -name go.mod | grep -v /go/ | grep -v /pkg/ | sort | awk '{ f=$$0; m=""; while ((getline line < f) > 0) { if (line ~ /^module[ \t]+/) { sub(/^module[ \t]+/, "", line); sub(/[ \t\r].*/, "", line); m=line; break } } close(f); if (m != "" && !seen[m]++) { sub(/\/go\.mod$$/, "", f); print f } }' ) && \
     cat -n go.work && \
     mkdir -p bin && \
     true
