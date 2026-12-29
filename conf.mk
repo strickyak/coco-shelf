@@ -76,15 +76,14 @@ COCO_PICOTOOL_VERSION:=picotool-2.3.1
 COCO_LWTOOLS_TARBALL=$(COCO_LWTOOLS_VERSION).tar.gz
 COCO_CMOC_TARBALL=$(COCO_CMOC_VERSION).tar.gz
 COCO_GCCRETRO_TARBALL=$(COCO_GCCRETRO_VERSION).tar.bz2
-COCO_PICOSDK_TARBALL=$(COCO_PICOSDK_VERSION).tar.gz
 COCO_PICOTOOL_TARBALL=$(COCO_PICOTOOL_VERSION).tar.gz
 
 ##################################################################################
 
 # URLS for the tarballs.
 
-# Official GitHub release tarballs:
-COCO_PICOSDK_URL:='https://github.com/raspberrypi/pico-sdk/releases/download/$(patsubst pico-sdk-%,%,$(COCO_PICOSDK_VERSION))/$(COCO_PICOSDK_TARBALL)'
+# Official GitHub repo / release tarball for Pico SDK and picotool:
+COCO_PICOSDK_REPO:=https://github.com/raspberrypi/pico-sdk.git
 COCO_PICOTOOL_URL:='https://github.com/raspberrypi/picotool/releases/download/$(patsubst picotool-%,%,$(COCO_PICOTOOL_VERSION))/$(COCO_PICOTOOL_TARBALL)'
 # Always use MIRROR for gccretro (ftp.gnu.org was way too slow):
 COCO_GCCRETRO_URL:='$(PIZGA_MIRROR_URL)/$(COCO_GCCRETRO_TARBALL)'

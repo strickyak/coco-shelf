@@ -94,8 +94,11 @@ gccretro.got: inputs/$(COCO_GCCRETRO_TARBALL) lwtools.done inputs/gcc-config-gue
 	set -x; ln -sfv /bin/true bin/makeinfo
 	date > $@
 
-pico-sdk.got: inputs/$(COCO_PICOSDK_TARBALL)
-	set -x; test -d pico-sdk || { tar -xzf inputs/$(COCO_PICOSDK_TARBALL) && mv -v $(COCO_PICOSDK_VERSION) pico-sdk ; }
+pico-sdk.got:
+	set -x; test -d pico-sdk || { \
+	  git clone --depth 1 --branch $(patsubst pico-sdk-%,%,$(COCO_PICOSDK_VERSION)) $(COCO_PICOSDK_REPO) pico-sdk && \
+	  git -C pico-sdk submodule update --init --depth 1 lib/tinyusb lib/mbedtls ; \
+	}
 	date > "$@"
 
 picotool.got: inputs/$(COCO_PICOTOOL_TARBALL)
@@ -387,7 +390,6 @@ all-inputs:  \
   inputs/eou-m6809.zip \
   inputs/eou-101-h6309.zip \
   inputs/eou-101-m6809.zip \
-  inputs/$(COCO_PICOSDK_TARBALL) \
   inputs/$(COCO_PICOTOOL_TARBALL) \
   ##
 
@@ -409,10 +411,6 @@ inputs/$(COCO_GCCRETRO_TARBALL):
 	set -x; test -s $@ || curl $(COCO_GCCRETRO_URL) > $@
 	expr 33333 '<' $$( wc -c < $@ ) || ( mv $@ $@.BAD ; exit 13 )
 
-inputs/$(COCO_PICOSDK_TARBALL):
-	mkdir -p inputs
-	set -x; test -s $@ || curl -L $(COCO_PICOSDK_URL) > $@
-	expr 33333 '<' $$( wc -c < $@ ) || ( mv $@ $@.BAD ; exit 13 )
 inputs/$(COCO_PICOTOOL_TARBALL):
 	mkdir -p inputs
 	set -x; test -s $@ || curl -L $(COCO_PICOTOOL_URL) > $@
