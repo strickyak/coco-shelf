@@ -21,6 +21,9 @@ CREATE_GO_WORK = set -x; \
 
 PICO_ENV = PICO_EXAMPLES_PATH=/dev/null PICO_SDK_PATH=$S/pico-sdk
 
+N9GOT = nitros9.got nitros9-languages.got nitros9-apps.got nitros9-games.got
+N9PREREQS = $(N9GOT) nitros9-languages.done toolshed.done lwtools.done
+
 all: all-fetches frobio.done FoenixMgr.done whippets.done copico-bonobo.done cmoc_os9.done
 
 go.work: _FORCE_
@@ -35,12 +38,12 @@ run-lemma: frobio.done
 
 f256-flash: run-f256jr-flash
 	: "f256-flash" is the old target name.  "run-f256-flash" is the new target name.
-run-f256-flash: FoenixMgr.done
-	NITROS9DIR=`pwd`/nitros9 make -C nitros9/level1/wildbits/feu flash
-run-f256jr-flash: FoenixMgr.done
-	NITROS9DIR=`pwd`/nitros9 make -C nitros9/level1/wildbits/feu flash_f256jr
-run-f256k-flash: FoenixMgr.done
-	NITROS9DIR=`pwd`/nitros9 make -C nitros9/level1/wildbits/feu flash_f256k
+run-f256-flash: FoenixMgr.done $(N9PREREQS)
+	NITROS9DIR=$(SHELF)/nitros9 make -C nitros9/recipes/wildbits/feu flash
+run-f256jr-flash: FoenixMgr.done $(N9PREREQS)
+	NITROS9DIR=$(SHELF)/nitros9 make -C nitros9/recipes/wildbits/feu flash PLATFORM=jr2
+run-f256k-flash: FoenixMgr.done $(N9PREREQS)
+	NITROS9DIR=$(SHELF)/nitros9 make -C nitros9/recipes/wildbits/feu flash PLATFORM=k2
 
 ############################################################################
 
@@ -100,10 +103,7 @@ picotool.got: inputs/$(COCO_PICOTOOL_TARBALL)
 
 ############################################################################
 
-N9DONE = nitros9.done nitros9-languages.done nitros9-apps.done nitros9-games.done
-N9GOT = nitros9.got nitros9-languages.got nitros9-apps.got nitros9-games.got
-
-tfr9.done: tfr9.got lwtools.done $(N9DONE) turbos.done pico-sdk.got
+tfr9.done: tfr9.got lwtools.done $(N9PREREQS) turbos.done pico-sdk.got
 	make -C tfr9/v3
 	date > "$@"
 
@@ -151,14 +151,18 @@ else
 	make -C whippets clean
 endif
 
-frobio.done: frobio.got cmoc.done $(N9DONE) gccretro.done all-eou.got nekotos.got
+frobio.done: frobio.got cmoc.done \
+  build-nitros9-L1.coco2.6809.t80.done \
+  build-nitros9-L2.coco3.6809.t80.done \
+  build-nitros9-L2.coco3.6309.t80.done \
+  gccretro.done all-eou.got nekotos.got
 	ln -sfv m6809-unknown-$(COCO_GCCRETRO_VERSION) bin/gcc6809
 	mkdir -p build-frobio
 	cd build-frobio && ../frobio/frob3/configure --nitros9="$(SHELF)/nitros9"
 	make -C build-frobio
 	date > frobio.done
 
-FoenixMgr.done: FoenixMgr.got $(N9DONE)
+FoenixMgr.done: FoenixMgr.got
 	echo 'set -x; python3 "$$@"' > bin/python && chmod +x bin/python
 	set -x; for x in FoenixMgr/tools/sh/*; do y=$$(basename $$x); ( sh gen-sh-prelude.sh ; cat $$x ) >bin/$$y; chmod +x bin/$$y; done
 	date > FoenixMgr.done
@@ -174,31 +178,32 @@ toolshed.done: toolshed.got lwtools.done
 	date > toolshed.done
 
 nitros9-languages.done: $(N9GOT) toolshed.done lwtools.done
-	:
+	NITROS9DIR=$(SHELF)/nitros9 make -C nitros9-languages/c3 install PREFIX="$(SHELF)"
+	date > $@
 
-nitros9-apps.done: $(N9GOT) toolshed.done lwtools.done
-	:
+# Build a nitros9 recipe out-of-tree in build-nitros9-<variant>/ so all .obj/.lib/.mods/.sys,
+# .map/.list, bootfile, kerneltrack, buildinfo, and .dsk outputs stay isolated per variant.
+# Usage: $(call BUILD_NITROS9_RECIPE,<build-dir>,<recipe-subpath>,<make-vars>)
+define BUILD_NITROS9_RECIPE
+	mkdir -p $(1)
+	ln -sf $(SHELF)/nitros9/recipes/$(2)/defsfile $(1)/defsfile
+	test ! -f $(SHELF)/nitros9/recipes/$(2)/recipe.mak || ln -sf $(SHELF)/nitros9/recipes/$(2)/recipe.mak $(1)/recipe.mak
+	printf '%s\n' $(foreach v,$(3),'$(v)') 'include $(SHELF)/nitros9/recipes/$(2)/makefile' > $(1)/Makefile
+	NITROS9DIR=$(SHELF)/nitros9 GIT_DIR=$(SHELF)/nitros9/.git \
+	  make -C $(1) -I $(SHELF)/nitros9/recipes/$(2)
+endef
 
-nitros9-games.done: $(N9GOT) toolshed.done lwtools.done
-	:
+build-nitros9-L1.coco2.6809.t80.done: $(N9PREREQS)
+	$(call BUILD_NITROS9_RECIPE,build-nitros9-L1.coco2.6809.t80,coco/floppy,TRACKS=80)
+	date > $@
 
-nitros9.done: $(N9GOT) toolshed.done lwtools.done
-	NITROS9DIR=$(SHELF)/nitros9 make -C nitros9/recipes/coco/floppy/
-	NITROS9DIR=$(SHELF)/nitros9 make -C nitros9/recipes/coco3/floppy/
-	date > nitros9.done
-	#new# NITROS9DIR=$(SHELF)/nitros9 make -C nitros9/recipes/wildbits/l1
-	#new# NITROS9DIR=$(SHELF)/nitros9 make -C nitros9/recipes/wildbits/l2
-	#new# NITROS9DIR=$(SHELF)/nitros9 make -C nitros9/recipes/wildbits/l1dw
-	#new# NITROS9DIR=$(SHELF)/nitros9 make -C nitros9/recipes/wildbits/l2dw
-	#new# NITROS9DIR=$(SHELF)/nitros9 make -C nitros9/recipes/wildbits/feu
-	#
-	#OLD# NITROS9DIR=$(SHELF)/nitros9 make -C nitros9 -C lib
-	#OLD# NITROS9DIR=$(SHELF)/nitros9 make -C nitros9 PORTS=coco1 dsk
-	#OLD# NITROS9DIR=$(SHELF)/nitros9 make -C nitros9 PORTS=coco1_6309 dsk
-	#OLD# NITROS9DIR=$(SHELF)/nitros9 make -C nitros9 PORTS=coco3 dsk
-	#OLD# NITROS9DIR=$(SHELF)/nitros9 make -C nitros9 PORTS=coco3_6309 dsk
-	#OLD# NITROS9DIR=$(SHELF)/nitros9 make -C nitros9 PORTS=wildbits dsk
-	#OLD# NITROS9DIR=$(SHELF)/nitros9 make -C nitros9 -C level1/wildbits/feu
+build-nitros9-L2.coco3.6809.t80.done: $(N9PREREQS)
+	$(call BUILD_NITROS9_RECIPE,build-nitros9-L2.coco3.6809.t80,coco3/floppy,CPU=6809 TRACKS=80)
+	date > $@
+
+build-nitros9-L2.coco3.6309.t80.done: $(N9PREREQS)
+	$(call BUILD_NITROS9_RECIPE,build-nitros9-L2.coco3.6309.t80,coco3/floppy,CPU=6309 TRACKS=80)
+	date > $@
 
 lwtools.done: lwtools.got
 	make -C lwtools PREFIX="$(SHELF)" all
