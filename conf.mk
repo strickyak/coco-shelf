@@ -52,6 +52,11 @@ COCO_CMOC_OS9_REPO:=$(REPO_PREFIX)nitros9project/cmoc_os9$(REPO_SUFFIX)
 COCO_BORGES_SAVER_REPO:=$(REPO_PREFIX)strickyak/borges-saver$(REPO_SUFFIX)
 COCO_COLLATZ_REPO:=$(REPO_PREFIX)strickyak/collatz$(REPO_SUFFIX)
 COCO_GCC6809PIC_REPO:=$(REPO_PREFIX)strickyak/gcc6809pic$(REPO_SUFFIX)
+COCO_HATVAN_REPO:=$(REPO_PREFIX)strickyak/hatvan-os$(REPO_SUFFIX)
+COCO_MINIGOLF_REPO:=$(REPO_PREFIX)strickyak/minigolf$(REPO_SUFFIX)
+# FUZIX pinned to pre-compiler-switch commit compatible with gcc6809 (plus patches/fuzix-multicomp09-256k.patch).
+COCO_FUZIX_REPO:=https://codeberg.org/EtchedPixels/FUZIX.git
+COCO_FUZIX_COMMIT:=6fb7b22ab
 
 # Fujinet Github Section
 # fujinet-apps  fujinet-config  fujinet-firmware  fujinet-hardware  fujinet-lib  fujinet-pc  fujinet-platformio  spectranet

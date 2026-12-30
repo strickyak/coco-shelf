@@ -111,8 +111,34 @@ tfr9.done: tfr9.got lwtools.done toolshed.done cmoc.done gccretro.done $(N9PRERE
   all-eou.got \
   build-nitros9-L1.coco2.6809.t80.done \
   build-nitros9-L2.coco3.6809.t80.done \
+  build-nitros9-flat65280.done \
+  build-nitros9-deep65280.done \
+  hatvan-os.done \
+  FUZIX.done \
+  fujinet-firmware.done \
   pico-sdk.got picotool.done
 	make -C tfr9/v5 all
+	date > "$@"
+
+hatvan-os.done: hatvan-os.got minigolf.got lwtools.done toolshed.done
+	make -C hatvan-os MINIGOLF_DIR="$(SHELF)/minigolf" all
+	date > "$@"
+
+FUZIX.done: FUZIX.got gccretro.done lwtools.done
+	make -C FUZIX TARGET=multicomp09 YACC="$$(command -v byacc || command -v yacc)" all
+	mkdir -p FUZIX/Images/multicomp09
+	( cd FUZIX/Standalone/filesystem-src && TARGET=multicomp09 ./build-filesystem -X "$(SHELF)/FUZIX/Images/multicomp09/filesys.img" 256 65535 )
+	dd if=FUZIX/Standalone/filesystem-src/parttab.40M of=FUZIX/Images/multicomp09/disk.img bs=512 count=1
+	dd if=/dev/zero of=FUZIX/Images/multicomp09/disk.img bs=512 seek=1 count=2047 conv=notrunc
+	dd if=FUZIX/Images/multicomp09/filesys.img of=FUZIX/Images/multicomp09/disk.img bs=512 seek=2048 conv=notrunc
+	dd if=/dev/zero of=FUZIX/Images/multicomp09/disk.img bs=512 seek=67584 count=10576 conv=notrunc
+	date > "$@"
+
+fujinet-firmware.done: fujinet-firmware.got
+	( cd fujinet-firmware && \
+	  python3 create-platformio-ini.py -n fujinet-coco-devkitc-centipede -o platformio-generated.ini -l platformio.local.ini && \
+	  pio run -c platformio-generated.ini -e fujinet-coco-devkitc-centipede && \
+	  pio run -c platformio-generated.ini -e fujinet-coco-devkitc-centipede -t buildfs )
 	date > "$@"
 
 turbos.done: turbos.got tfr9.got lwtools.done
@@ -194,7 +220,7 @@ nitros9-languages.done: $(N9GOT) toolshed.done lwtools.done
 # Usage: $(call BUILD_NITROS9_RECIPE,<build-dir>,<recipe-subpath>,<make-vars>[,<extra-mak>])
 define BUILD_NITROS9_RECIPE
 	mkdir -p $(1)
-	ln -sf $(SHELF)/nitros9/recipes/$(2)/defsfile $(1)/defsfile
+	test ! -f $(SHELF)/nitros9/recipes/$(2)/defsfile || ln -sf $(SHELF)/nitros9/recipes/$(2)/defsfile $(1)/defsfile
 	test ! -f $(SHELF)/nitros9/recipes/$(2)/recipe.mak || ln -sf $(SHELF)/nitros9/recipes/$(2)/recipe.mak $(1)/recipe.mak
 	printf '%s\n' $(foreach v,$(3),'$(v)') 'include $(SHELF)/nitros9/recipes/$(2)/makefile' $(if $(4),'include $(SHELF)/$(4)') > $(1)/Makefile
 	NITROS9DIR=$(SHELF)/nitros9 GIT_DIR=$(SHELF)/nitros9/.git \
@@ -211,6 +237,14 @@ build-nitros9-L2.coco3.6809.t80.done: $(N9PREREQS) patches/nitros9-coco3-extra.m
 
 build-nitros9-L2.coco3.6309.t80.done: $(N9PREREQS) patches/nitros9-coco3-extra.mak
 	$(call BUILD_NITROS9_RECIPE,build-nitros9-L2.coco3.6309.t80,coco3/floppy,CPU=6309 TRACKS=80,patches/nitros9-coco3-extra.mak)
+	date > $@
+
+build-nitros9-flat65280.done: $(N9PREREQS)
+	$(call BUILD_NITROS9_RECIPE,build-nitros9-flat65280,flat65280,)
+	date > $@
+
+build-nitros9-deep65280.done: $(N9PREREQS)
+	$(call BUILD_NITROS9_RECIPE,build-nitros9-deep65280,deep65280,)
 	date > $@
 
 lwtools.done: lwtools.got
@@ -281,6 +315,9 @@ all-gits: \
   copico-centipede.got \
   borges-saver.got \
   collatz.got \
+  hatvan-os.got \
+  minigolf.got \
+  FUZIX.got \
   fujinet-apps.got  fujinet-config.got  fujinet-firmware.got  fujinet-hardware.got  \
   fujinet-lib.got  fujinet-pc.got  fujinet-platformio.got  spectranet.got   \
   atari800.got \
@@ -349,6 +386,21 @@ collatz.got:
 	date > $@
 gcc6809pic.got:
 	B=$(basename $@); set -x; test -d $$B || git clone $(COCO_GCC6809PIC_REPO) $$B
+	date > $@
+hatvan-os.got:
+	B=$(basename $@); set -x; test -d $$B || git clone $(COCO_HATVAN_REPO) $$B
+	$(CREATE_GO_WORK)
+	date > $@
+minigolf.got:
+	B=$(basename $@); set -x; test -d $$B || git clone $(COCO_MINIGOLF_REPO) $$B
+	$(CREATE_GO_WORK)
+	date > $@
+FUZIX.got: patches/fuzix-multicomp09-256k.patch
+	set -x; test -d FUZIX || { \
+	  git clone $(COCO_FUZIX_REPO) FUZIX && \
+	  git -C FUZIX checkout -b work-multicomp09-256k $(COCO_FUZIX_COMMIT) && \
+	  git -C FUZIX apply ../patches/fuzix-multicomp09-256k.patch ; \
+	}
 	date > $@
 
 fujinet-apps.got:

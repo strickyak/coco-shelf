@@ -1,0 +1,104 @@
+From 59fbda66e565dda618509ea7353f53a209afa130 Mon Sep 17 00:00:00 2001
+From: Henry Strickland <strick@yak.net>
+Date: Sat, 10 Oct 2026 19:50:41 -0400
+Subject: [PATCH] multicomp09: support 256KB RAM, fix fork_copy stack bug, set
+ DEFAULT_TOP 0x9000, and fix Makefile linkage
+
+---
+ Kernel/platform/platform-multicomp09/Makefile      | 2 +-
+ Kernel/platform/platform-multicomp09/config.h      | 1 +
+ Kernel/platform/platform-multicomp09/main.c        | 7 ++++---
+ Kernel/platform/platform-multicomp09/multicomp09.s | 5 ++---
+ Kernel/platform/platform-multicomp09/target.mk     | 1 +
+ Kernel/platform/platform-multicomp09/tricks.s      | 4 ++--
+ 6 files changed, 11 insertions(+), 9 deletions(-)
+
+diff --git a/Kernel/platform/platform-multicomp09/Makefile b/Kernel/platform/platform-multicomp09/Makefile
+index 9ed293111..9710b19cf 100644
+--- a/Kernel/platform/platform-multicomp09/Makefile
++++ b/Kernel/platform/platform-multicomp09/Makefile
+@@ -53,7 +53,7 @@ image:
+ 	ttydw.o blkdev.o mbr.o devsdc.o sdc.o ../../memalloc_none.o \
+ 	../../devio.o ../../filesys.o ../../process.o ../../inode.o \
+ 	../../syscall_fs.o ../../syscall_proc.o ../../syscall_other.o \
+-	../../mm.o ../../bank16k.o ../../swap.o ../../tty.o ../../devsys.o \
++	../../mm.o ../../mm/bank16k.o ../../swap.o ../../tty.o ../../devsys.o \
+ 	 ../../usermem.o ../../syscall_fs2.o ../../syscall_exec.o \
+ 	 ../../syscall_exec16.o ../../syscall_fs3.o ../../cpu-6809/usermem_std-6809.o \
+ 	 devtty.o libc.o ../../vt.o usermem_gime.o videoll.o ../../blk512.o
+diff --git a/Kernel/platform/platform-multicomp09/config.h b/Kernel/platform/platform-multicomp09/config.h
+index 5ee1cb77d..4fa4388d5 100644
+--- a/Kernel/platform/platform-multicomp09/config.h
++++ b/Kernel/platform/platform-multicomp09/config.h
+@@ -39,6 +39,7 @@
+ #define TICKSPERSEC 50      /* Ticks per second */
+ #define PROGBASE    0x0100  /* also data base */
+ #define PROGTOP     0xe000  /* Top of program, base of U_DATA */
++#define DEFAULT_TOP 0x9000  /* Default process size in 256K RAM (3 banks = 48K) */
+ #define PROGLOAD    0x0100  /* ??? */
+ 
+ #define BOOT_TTY (512 + 1)   /* Set this to default device for stdio, stderr */
+diff --git a/Kernel/platform/platform-multicomp09/main.c b/Kernel/platform/platform-multicomp09/main.c
+index ba63d6055..addf79a62 100644
+--- a/Kernel/platform/platform-multicomp09/main.c
++++ b/Kernel/platform/platform-multicomp09/main.c
+@@ -41,10 +41,11 @@ void do_beep(void)
+ void pagemap_init(void)
+ {
+     int i;
+-    /*  We have 64 8k pages for a CoCo3 so insert every other one
+-     *  into the kernel allocator map.
++    /* Multicomp09 256KB RAM: pages 0-5 are kernel code/data,
++     * pages 6-7 are kernel common/udata (bank 6).
++     * Pages 8-31 are free 16KB banks (every other 8KB page).
+      */
+-    for (i = 10; i < 64; i+=2)
++    for (i = 8; i < 32; i += 2)
+         pagemap_add(i);
+     /* add common page last so init gets it */
+     pagemap_add(6);
+diff --git a/Kernel/platform/platform-multicomp09/multicomp09.s b/Kernel/platform/platform-multicomp09/multicomp09.s
+index 294bf5162..e8e73156f 100644
+--- a/Kernel/platform/platform-multicomp09/multicomp09.s
++++ b/Kernel/platform/platform-multicomp09/multicomp09.s
+@@ -219,11 +219,10 @@ init_early:
+ ;;;    takes: nothing
+ ;;;    returns: nothing
+ init_hardware:
+-	;; [NAC HACK 2016Apr23] todo: size the memory. For now, assume 512K like coco3
+ 	;; set system RAM size
+-	ldd 	#512
++	ldd 	#256
+ 	std 	_ramsize
+-	ldd 	#512-64
++	ldd 	#256-64
+ 	std 	_procmem
+ 
+ ;;; Enable timer interrupt
+diff --git a/Kernel/platform/platform-multicomp09/target.mk b/Kernel/platform/platform-multicomp09/target.mk
+index e9abbba18..211c4088c 100644
+--- a/Kernel/platform/platform-multicomp09/target.mk
++++ b/Kernel/platform/platform-multicomp09/target.mk
+@@ -1 +1,2 @@
+ export CPU = 6809
++export ENDIANFLAG = "-X"
+diff --git a/Kernel/platform/platform-multicomp09/tricks.s b/Kernel/platform/platform-multicomp09/tricks.s
+index 994d117d7..81194e72d 100644
+--- a/Kernel/platform/platform-multicomp09/tricks.s
++++ b/Kernel/platform/platform-multicomp09/tricks.s
+@@ -200,10 +200,10 @@ fork_copy:
+ 	puls	cc		       ; get remainder's cc (  )
+ 	beq	skip@		       ; skip round-up if zero
+ 	inca			       ; round up
+-	cmpa	#4		       ; is 4th bank copied?
++skip@	cmpa	#4		       ; is 4th bank copied?
+ 	pshs	cc,a		       ; and put on stack ( 4th?  no )
+ 	;; copy parent's whole pages to child's
+-skip@	ldx	fork_proc_ptr
++	ldx	fork_proc_ptr
+ 	leax	P_TAB__P_PAGE_OFFSET,x ; X = * new process page tables (dest)
+ 	ldu	#U_DATA__U_PAGE	       ; parent process page tables (src)
+ loop@	ldb	,x+		       ; B = child's next page
+-- 
+2.43.0
+
