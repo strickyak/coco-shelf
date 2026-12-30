@@ -107,8 +107,12 @@ picotool.got: inputs/$(COCO_PICOTOOL_TARBALL)
 
 ############################################################################
 
-tfr9.done: tfr9.got lwtools.done $(N9PREREQS) turbos.done pico-sdk.got picotool.done
-	make -C tfr9/v5
+tfr9.done: tfr9.got lwtools.done toolshed.done cmoc.done gccretro.done $(N9PREREQS) \
+  all-eou.got \
+  build-nitros9-L1.coco2.6809.t80.done \
+  build-nitros9-L2.coco3.6809.t80.done \
+  pico-sdk.got picotool.done
+	make -C tfr9/v5 all
 	date > "$@"
 
 turbos.done: turbos.got tfr9.got lwtools.done
