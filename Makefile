@@ -140,6 +140,20 @@ vbcc.done: vbcc6809.got 6809-c-benchmarks.got scripts/build-vbcc.py
 	  --benchmarks=6809-c-benchmarks --work=build-vbcc
 	date > "$@"
 
+wcc.done: nitros9-languages.got
+	make -C nitros9-languages/wildbits/wdk host
+	mkdir -p bin
+	cp -fv \
+	  nitros9-languages/wildbits/wdk/wcc/CPP/wcpp \
+	  nitros9-languages/wildbits/wdk/wcc/CC09/wcc68 \
+	  nitros9-languages/wildbits/wdk/wcc/COpt/wco68 \
+	  nitros9-languages/wildbits/wdk/wcc/driver/wcc \
+	  nitros9-languages/wildbits/wdk/was/build/unix/was \
+	  nitros9-languages/wildbits/wdk/wlink/wlink \
+	  nitros9-languages/wildbits/wdk/modjoin/modjoin \
+	  bin/
+	date > "$@"
+
 FUZIX.done: FUZIX.got gccretro.done lwtools.done
 	make -C FUZIX TARGET=multicomp09 YACC="$$(command -v byacc || command -v yacc)" all
 	mkdir -p FUZIX/Images/multicomp09
