@@ -165,6 +165,15 @@ usim.done: usim.got 6809-c-benchmarks.got lwtools.done
 	python3 6809-c-benchmarks/tools/check-usim-neg.py --lwasm "$(SHELF)/bin/lwasm.orig" --usim "$(SHELF)/bin/usim"
 	date > "$@"
 
+gcc6809-elf.done: 6809-c-benchmarks.got
+	mkdir -p inputs 6809-c-benchmarks/build
+	test -e 6809-c-benchmarks/build/downloads || ln -s "$(SHELF)/inputs" 6809-c-benchmarks/build/downloads
+	GCC6809_SOURCE_DIR="$(SHELF)/build-gcc6809-elf-src" \
+	GCC6809_PREFIX="$(SHELF)/gcc6809-elf" \
+	JOBS=$$(nproc) \
+	  sh 6809-c-benchmarks/tools/build-gcc6809.sh
+	date > "$@"
+
 FUZIX.done: FUZIX.got gccretro.done lwtools.done
 	make -C FUZIX TARGET=multicomp09 YACC="$$(command -v byacc || command -v yacc)" all
 	mkdir -p FUZIX/Images/multicomp09
@@ -560,7 +569,7 @@ clean-shelf:
 	rm -rf eou-*h6309 eou-*m6809 gomar whippets
 	rm -rf nekotos copico-bonobo pico-sdk picotool
 	rm -rf tfr9 turbos cmoc_os9
-	rm -rf .config copico-centipede fujinet-* spectranet collatz borges-saver atari800 gcc6809pic 6809-c-benchmarks usim vbcc vbcc6809
+	rm -rf .config copico-centipede fujinet-* spectranet collatz borges-saver atari800 gcc6809-elf gcc6809pic 6809-c-benchmarks usim vbcc vbcc6809
 	##
 
 _FORCE_:
