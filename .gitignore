@@ -22,6 +22,7 @@ gccretro/
 include/
 lib/
 libexec/
+llvm-mc6809/
 lwtools/
 m6809-unknown/
 nitros9/

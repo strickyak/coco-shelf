@@ -81,6 +81,7 @@ COCO_GCCRETRO_VERSION:=gcc-4.6.4
 COCO_PICOSDK_VERSION:=pico-sdk-2.3.1
 COCO_PICOTOOL_VERSION:=picotool-2.3.1
 COCO_VBCC_VERSION:=vbcc6809_20260125
+COCO_LLVM_MC6809_VERSION:=SNAPSHOT-20261213
 
 # Add the extensions found on the tarballs.
 COCO_LWTOOLS_TARBALL=$(COCO_LWTOOLS_VERSION).tar.gz
@@ -88,6 +89,8 @@ COCO_CMOC_TARBALL=$(COCO_CMOC_VERSION).tar.gz
 COCO_GCCRETRO_TARBALL=$(COCO_GCCRETRO_VERSION).tar.bz2
 COCO_PICOTOOL_TARBALL=$(COCO_PICOTOOL_VERSION).tar.gz
 COCO_VBCC_ZIP=$(COCO_VBCC_VERSION).zip
+COCO_LLVM_MC6809_TARBALL=mc6809-toolchain-$(COCO_LLVM_MC6809_VERSION)-linux-x86_64.tar.xz
+COCO_LLVM_MC6809_SHA256:=383745feef3366018f89cffaf9055dabc59365c694e53fc26c2ce7664ae01b10
 
 ##################################################################################
 
@@ -99,6 +102,7 @@ COCO_PICOTOOL_URL:='https://github.com/raspberrypi/picotool/releases/download/$(
 # Always use MIRROR for gccretro (ftp.gnu.org was way too slow):
 COCO_GCCRETRO_URL:='$(PIZGA_MIRROR_URL)/$(COCO_GCCRETRO_TARBALL)'
 COCO_VBCC_URL:='https://pizga.net/inputs/$(COCO_VBCC_ZIP)'
+COCO_LLVM_MC6809_URL:='https://github.com/markrvmurray/llvm-mc6809/releases/download/$(COCO_LLVM_MC6809_VERSION)/$(COCO_LLVM_MC6809_TARBALL)'
 
 ifdef MIRROR
 

@@ -174,6 +174,14 @@ gcc6809-elf.done: 6809-c-benchmarks.got
 	  sh 6809-c-benchmarks/tools/build-gcc6809.sh
 	date > "$@"
 
+llvm-mc6809.done: inputs/$(COCO_LLVM_MC6809_TARBALL)
+	set -x; echo "$(COCO_LLVM_MC6809_SHA256)  inputs/$(COCO_LLVM_MC6809_TARBALL)" | sha256sum -c -
+	rm -rf llvm-mc6809
+	mkdir -p llvm-mc6809
+	tar -xf inputs/$(COCO_LLVM_MC6809_TARBALL) -C llvm-mc6809 --strip-components=1
+	llvm-mc6809/bin/mc6809-clang --version
+	date > "$@"
+
 FUZIX.done: FUZIX.got gccretro.done lwtools.done
 	make -C FUZIX TARGET=multicomp09 YACC="$$(command -v byacc || command -v yacc)" all
 	mkdir -p FUZIX/Images/multicomp09
@@ -513,6 +521,7 @@ all-inputs:  \
   inputs/eou-101-m6809.zip \
   inputs/$(COCO_PICOTOOL_TARBALL) \
   inputs/$(COCO_VBCC_ZIP) \
+  inputs/$(COCO_LLVM_MC6809_TARBALL) \
   ##
 
 inputs/gcc-config-guess:
@@ -541,6 +550,10 @@ inputs/$(COCO_VBCC_ZIP):
 	mkdir -p inputs
 	set -x; test -s $@ || curl -fL $(COCO_VBCC_URL) > $@
 	expr 33333 '<' $$( wc -c < $@ ) || ( mv $@ $@.BAD ; exit 13 )
+inputs/$(COCO_LLVM_MC6809_TARBALL):
+	mkdir -p inputs
+	set -x; test -s $@ || curl -fL --retry 3 $(COCO_LLVM_MC6809_URL) > $@
+	echo "$(COCO_LLVM_MC6809_SHA256)  $@" | sha256sum -c - || ( mv $@ $@.BAD ; exit 13 )
 
 inputs/eou-h6309.zip:
 	mkdir -p inputs
@@ -569,7 +582,7 @@ clean-shelf:
 	rm -rf eou-*h6309 eou-*m6809 gomar whippets
 	rm -rf nekotos copico-bonobo pico-sdk picotool
 	rm -rf tfr9 turbos cmoc_os9
-	rm -rf .config copico-centipede fujinet-* spectranet collatz borges-saver atari800 gcc6809-elf gcc6809pic 6809-c-benchmarks usim vbcc vbcc6809
+	rm -rf .config copico-centipede fujinet-* spectranet collatz borges-saver atari800 gcc6809-elf gcc6809pic 6809-c-benchmarks usim vbcc vbcc6809 llvm-mc6809
 	##
 
 _FORCE_:
