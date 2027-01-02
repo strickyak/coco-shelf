@@ -105,6 +105,11 @@ picotool.got: inputs/$(COCO_PICOTOOL_TARBALL)
 	set -x; test -d picotool || { tar -xzf inputs/$(COCO_PICOTOOL_TARBALL) && mv -v $(COCO_PICOTOOL_VERSION) picotool ; }
 	date > "$@"
 
+vbcc6809.got: inputs/$(COCO_VBCC_ZIP)
+	set -x; test -d vbcc6809 || unzip -q inputs/$(COCO_VBCC_ZIP)
+	set -x; test -d vbcc || { cp -R vbcc6809/vbcc6809_linux/vbcc vbcc && chmod +x vbcc/bin/* ; }
+	date > "$@"
+
 ############################################################################
 
 tfr9.done: tfr9.got lwtools.done toolshed.done cmoc.done gccretro.done $(N9PREREQS) \
@@ -127,6 +132,12 @@ hatvan-os.done: hatvan-os.got minigolf.got lwtools.done toolshed.done
 gcc6809pic.done: gcc6809pic.got gccretro.done lwtools.done toolshed.done nitros9.got frobio.got
 	make -C gcc6809pic SHELF="$(SHELF)" all
 	cp -fv gcc6809pic/gcc6809pic bin/gcc6809pic
+	date > "$@"
+
+vbcc.done: vbcc6809.got 6809-c-benchmarks.got scripts/build-vbcc.py
+	python3 scripts/build-vbcc.py \
+	  --vbcc-src=vbcc6809 --vbcc-out=vbcc \
+	  --benchmarks=6809-c-benchmarks --work=build-vbcc
 	date > "$@"
 
 FUZIX.done: FUZIX.got gccretro.done lwtools.done
@@ -323,6 +334,7 @@ all-gits: \
   gcc6809pic.got \
   hatvan-os.got \
   minigolf.got \
+  6809-c-benchmarks.got \
   FUZIX.got \
   fujinet-apps.got  fujinet-config.got  fujinet-firmware.got  fujinet-hardware.got  \
   fujinet-lib.got  fujinet-pc.got  fujinet-platformio.got  spectranet.got   \
@@ -401,6 +413,9 @@ minigolf.got:
 	B=$(basename $@); set -x; test -d $$B || git clone $(COCO_MINIGOLF_REPO) $$B
 	$(CREATE_GO_WORK)
 	date > $@
+6809-c-benchmarks.got:
+	B=$(basename $@); set -x; test -d $$B || git clone -b $(COCO_6809_C_BENCHMARKS_BRANCH) $(COCO_6809_C_BENCHMARKS_REPO) $$B
+	date > $@
 FUZIX.got: patches/fuzix-multicomp09-256k.patch
 	set -x; test -d FUZIX || { \
 	  git clone $(COCO_FUZIX_REPO) FUZIX && \
@@ -453,6 +468,7 @@ all-inputs:  \
   inputs/eou-101-h6309.zip \
   inputs/eou-101-m6809.zip \
   inputs/$(COCO_PICOTOOL_TARBALL) \
+  inputs/$(COCO_VBCC_ZIP) \
   ##
 
 inputs/gcc-config-guess:
@@ -476,6 +492,10 @@ inputs/$(COCO_GCCRETRO_TARBALL):
 inputs/$(COCO_PICOTOOL_TARBALL):
 	mkdir -p inputs
 	set -x; test -s $@ || curl -L $(COCO_PICOTOOL_URL) > $@
+	expr 33333 '<' $$( wc -c < $@ ) || ( mv $@ $@.BAD ; exit 13 )
+inputs/$(COCO_VBCC_ZIP):
+	mkdir -p inputs
+	set -x; test -s $@ || curl -fL $(COCO_VBCC_URL) > $@
 	expr 33333 '<' $$( wc -c < $@ ) || ( mv $@ $@.BAD ; exit 13 )
 
 inputs/eou-h6309.zip:
@@ -505,7 +525,7 @@ clean-shelf:
 	rm -rf eou-*h6309 eou-*m6809 gomar whippets
 	rm -rf nekotos copico-bonobo pico-sdk picotool
 	rm -rf tfr9 turbos cmoc_os9
-	rm -rf .config copico-centipede fujinet-* spectranet collatz borges-saver atari800 gcc6809pic
+	rm -rf .config copico-centipede fujinet-* spectranet collatz borges-saver atari800 gcc6809pic 6809-c-benchmarks vbcc vbcc6809
 	##
 
 _FORCE_:

@@ -54,6 +54,8 @@ COCO_COLLATZ_REPO:=$(REPO_PREFIX)strickyak/collatz$(REPO_SUFFIX)
 COCO_GCC6809PIC_REPO:=$(REPO_PREFIX)strickyak/gcc6809pic$(REPO_SUFFIX)
 COCO_HATVAN_REPO:=$(REPO_PREFIX)strickyak/hatvan-os$(REPO_SUFFIX)
 COCO_MINIGOLF_REPO:=$(REPO_PREFIX)strickyak/minigolf$(REPO_SUFFIX)
+COCO_6809_C_BENCHMARKS_REPO:=$(REPO_PREFIX)strickyak/6809-c-benchmarks$(REPO_SUFFIX)
+COCO_6809_C_BENCHMARKS_BRANCH:=work-minigolf
 # FUZIX pinned to pre-compiler-switch commit compatible with gcc6809 (plus patches/fuzix-multicomp09-256k.patch).
 COCO_FUZIX_REPO:=https://codeberg.org/EtchedPixels/FUZIX.git
 COCO_FUZIX_COMMIT:=6fb7b22ab
@@ -76,12 +78,14 @@ COCO_CMOC_VERSION:=cmoc-0.1.103
 COCO_GCCRETRO_VERSION:=gcc-4.6.4
 COCO_PICOSDK_VERSION:=pico-sdk-2.3.1
 COCO_PICOTOOL_VERSION:=picotool-2.3.1
+COCO_VBCC_VERSION:=vbcc6809_20260125
 
 # Add the extensions found on the tarballs.
 COCO_LWTOOLS_TARBALL=$(COCO_LWTOOLS_VERSION).tar.gz
 COCO_CMOC_TARBALL=$(COCO_CMOC_VERSION).tar.gz
 COCO_GCCRETRO_TARBALL=$(COCO_GCCRETRO_VERSION).tar.bz2
 COCO_PICOTOOL_TARBALL=$(COCO_PICOTOOL_VERSION).tar.gz
+COCO_VBCC_ZIP=$(COCO_VBCC_VERSION).zip
 
 ##################################################################################
 
@@ -92,6 +96,7 @@ COCO_PICOSDK_REPO:=https://github.com/raspberrypi/pico-sdk.git
 COCO_PICOTOOL_URL:='https://github.com/raspberrypi/picotool/releases/download/$(patsubst picotool-%,%,$(COCO_PICOTOOL_VERSION))/$(COCO_PICOTOOL_TARBALL)'
 # Always use MIRROR for gccretro (ftp.gnu.org was way too slow):
 COCO_GCCRETRO_URL:='$(PIZGA_MIRROR_URL)/$(COCO_GCCRETRO_TARBALL)'
+COCO_VBCC_URL:='https://pizga.net/inputs/$(COCO_VBCC_ZIP)'
 
 ifdef MIRROR
 

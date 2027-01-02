@@ -7,6 +7,7 @@ go.work
 
 # any directory except mirror
 .cache/
+6809-c-benchmarks/
 bin/
 nitros9/
 nitros9-apps/
@@ -38,6 +39,8 @@ pico-sdk/
 picotool/
 tfr9/
 turbos/
+vbcc/
+vbcc6809/
 
 inputs/
 
