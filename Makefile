@@ -154,6 +154,17 @@ wcc.done: nitros9-languages.got
 	  bin/
 	date > "$@"
 
+usim.done: usim.got 6809-c-benchmarks.got lwtools.done
+	mkdir -p bin
+	rev=$$(git -C usim rev-parse HEAD) && \
+	  "$${CXX:-c++}" -std=c++20 -O2 -g -Wall -Wextra -Werror -Iusim \
+	    -DUSIM_REVISION="\"$$rev\"" \
+	    6809-c-benchmarks/adapters/usim-bench.cpp \
+	    usim/usim.cpp usim/memory.cpp usim/mc6809.cpp usim/mc6809in.cpp \
+	    -o bin/usim
+	python3 6809-c-benchmarks/tools/check-usim-neg.py --lwasm "$(SHELF)/bin/lwasm.orig" --usim "$(SHELF)/bin/usim"
+	date > "$@"
+
 FUZIX.done: FUZIX.got gccretro.done lwtools.done
 	make -C FUZIX TARGET=multicomp09 YACC="$$(command -v byacc || command -v yacc)" all
 	mkdir -p FUZIX/Images/multicomp09
@@ -349,6 +360,7 @@ all-gits: \
   hatvan-os.got \
   minigolf.got \
   6809-c-benchmarks.got \
+  usim.got \
   FUZIX.got \
   fujinet-apps.got  fujinet-config.got  fujinet-firmware.got  fujinet-hardware.got  \
   fujinet-lib.got  fujinet-pc.got  fujinet-platformio.got  spectranet.got   \
@@ -429,6 +441,15 @@ minigolf.got:
 	date > $@
 6809-c-benchmarks.got:
 	B=$(basename $@); set -x; test -d $$B || git clone -b $(COCO_6809_C_BENCHMARKS_BRANCH) $(COCO_6809_C_BENCHMARKS_REPO) $$B
+	date > $@
+usim.got:
+	set -x; test -d usim || { \
+	  mkdir -p usim && \
+	  git -C usim init && \
+	  git -C usim remote add origin $(COCO_USIM_REPO) && \
+	  git -C usim fetch --depth 1 origin $(COCO_USIM_COMMIT) && \
+	  git -C usim checkout --detach FETCH_HEAD ; \
+	}
 	date > $@
 FUZIX.got: patches/fuzix-multicomp09-256k.patch
 	set -x; test -d FUZIX || { \
@@ -539,7 +560,7 @@ clean-shelf:
 	rm -rf eou-*h6309 eou-*m6809 gomar whippets
 	rm -rf nekotos copico-bonobo pico-sdk picotool
 	rm -rf tfr9 turbos cmoc_os9
-	rm -rf .config copico-centipede fujinet-* spectranet collatz borges-saver atari800 gcc6809pic 6809-c-benchmarks vbcc vbcc6809
+	rm -rf .config copico-centipede fujinet-* spectranet collatz borges-saver atari800 gcc6809pic 6809-c-benchmarks usim vbcc vbcc6809
 	##
 
 _FORCE_:

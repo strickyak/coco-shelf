@@ -56,6 +56,8 @@ COCO_HATVAN_REPO:=$(REPO_PREFIX)strickyak/hatvan-os$(REPO_SUFFIX)
 COCO_MINIGOLF_REPO:=$(REPO_PREFIX)strickyak/minigolf$(REPO_SUFFIX)
 COCO_6809_C_BENCHMARKS_REPO:=$(REPO_PREFIX)strickyak/6809-c-benchmarks$(REPO_SUFFIX)
 COCO_6809_C_BENCHMARKS_BRANCH:=work-minigolf
+COCO_USIM_REPO:=https://github.com/markrvmurray/usim.git
+COCO_USIM_COMMIT:=f3861db69b88aec841787abe1ebc4b9a3b1a6b09
 # FUZIX pinned to pre-compiler-switch commit compatible with gcc6809 (plus patches/fuzix-multicomp09-256k.patch).
 COCO_FUZIX_REPO:=https://codeberg.org/EtchedPixels/FUZIX.git
 COCO_FUZIX_COMMIT:=6fb7b22ab
