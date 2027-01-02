@@ -124,6 +124,11 @@ hatvan-os.done: hatvan-os.got minigolf.got lwtools.done toolshed.done
 	make -C hatvan-os MINIGOLF_DIR="$(SHELF)/minigolf" all
 	date > "$@"
 
+gcc6809pic.done: gcc6809pic.got gccretro.done lwtools.done toolshed.done nitros9.got frobio.got
+	make -C gcc6809pic SHELF="$(SHELF)" all
+	cp -fv gcc6809pic/gcc6809pic bin/gcc6809pic
+	date > "$@"
+
 FUZIX.done: FUZIX.got gccretro.done lwtools.done
 	make -C FUZIX TARGET=multicomp09 YACC="$$(command -v byacc || command -v yacc)" all
 	mkdir -p FUZIX/Images/multicomp09
@@ -315,6 +320,7 @@ all-gits: \
   copico-centipede.got \
   borges-saver.got \
   collatz.got \
+  gcc6809pic.got \
   hatvan-os.got \
   minigolf.got \
   FUZIX.got \
@@ -499,7 +505,7 @@ clean-shelf:
 	rm -rf eou-*h6309 eou-*m6809 gomar whippets
 	rm -rf nekotos copico-bonobo pico-sdk picotool
 	rm -rf tfr9 turbos cmoc_os9
-	rm -rf .config copico-centipede fujinet-* spectranet collatz borges-saver atari800
+	rm -rf .config copico-centipede fujinet-* spectranet collatz borges-saver atari800 gcc6809pic
 	##
 
 _FORCE_:

@@ -15,6 +15,7 @@ nitros9-languages/
 build-*/
 cmoc/
 frobio/
+gcc6809pic/
 gccretro/
 include/
 lib/
